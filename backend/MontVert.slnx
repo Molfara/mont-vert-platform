@@ -1,0 +1,39 @@
+<Solution>
+  <Folder Name="/Host/">
+    <Project Path="src/Host/MontVert.Api/MontVert.Api.csproj" />
+  </Folder>
+  <Folder Name="/BuildingBlocks/">
+    <Project Path="src/BuildingBlocks/MontVert.BuildingBlocks/MontVert.BuildingBlocks.csproj" />
+  </Folder>
+  <Folder Name="/Modules/DossierPatient/">
+    <Project Path="src/Modules/DossierPatient/MontVert.DossierPatient.Contracts/MontVert.DossierPatient.Contracts.csproj" />
+    <Project Path="src/Modules/DossierPatient/MontVert.DossierPatient.Core/MontVert.DossierPatient.Core.csproj" />
+  </Folder>
+  <Folder Name="/Modules/Admission/">
+    <Project Path="src/Modules/Admission/MontVert.Admission.Contracts/MontVert.Admission.Contracts.csproj" />
+    <Project Path="src/Modules/Admission/MontVert.Admission.Core/MontVert.Admission.Core.csproj" />
+  </Folder>
+  <Folder Name="/Modules/Consultation/">
+    <Project Path="src/Modules/Consultation/MontVert.Consultation.Contracts/MontVert.Consultation.Contracts.csproj" />
+    <Project Path="src/Modules/Consultation/MontVert.Consultation.Core/MontVert.Consultation.Core.csproj" />
+  </Folder>
+  <Folder Name="/Modules/Restauration/">
+    <Project Path="src/Modules/Restauration/MontVert.Restauration.Contracts/MontVert.Restauration.Contracts.csproj" />
+    <Project Path="src/Modules/Restauration/MontVert.Restauration.Core/MontVert.Restauration.Core.csproj" />
+  </Folder>
+  <Folder Name="/Modules/Logistique/">
+    <Project Path="src/Modules/Logistique/MontVert.Logistique.Contracts/MontVert.Logistique.Contracts.csproj" />
+    <Project Path="src/Modules/Logistique/MontVert.Logistique.Core/MontVert.Logistique.Core.csproj" />
+  </Folder>
+  <Folder Name="/Modules/IdentiteAcces/">
+    <Project Path="src/Modules/IdentiteAcces/MontVert.IdentiteAcces.Contracts/MontVert.IdentiteAcces.Contracts.csproj" />
+    <Project Path="src/Modules/IdentiteAcces/MontVert.IdentiteAcces.Core/MontVert.IdentiteAcces.Core.csproj" />
+  </Folder>
+  <Folder Name="/Modules/Audit/">
+    <Project Path="src/Modules/Audit/MontVert.Audit.Contracts/MontVert.Audit.Contracts.csproj" />
+    <Project Path="src/Modules/Audit/MontVert.Audit.Core/MontVert.Audit.Core.csproj" />
+  </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="tests/MontVert.ArchitectureTests/MontVert.ArchitectureTests.csproj" />
+  </Folder>
+</Solution>

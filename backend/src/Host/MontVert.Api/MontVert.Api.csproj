@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\BuildingBlocks\MontVert.BuildingBlocks\MontVert.BuildingBlocks.csproj" />
+    <ProjectReference Include="..\..\Modules\IdentiteAcces\MontVert.IdentiteAcces.Core\MontVert.IdentiteAcces.Core.csproj" />
+    <ProjectReference Include="..\..\Modules\Audit\MontVert.Audit.Core\MontVert.Audit.Core.csproj" />
+    <ProjectReference Include="..\..\Modules\DossierPatient\MontVert.DossierPatient.Core\MontVert.DossierPatient.Core.csproj" />
+    <ProjectReference Include="..\..\Modules\Admission\MontVert.Admission.Core\MontVert.Admission.Core.csproj" />
+    <ProjectReference Include="..\..\Modules\Consultation\MontVert.Consultation.Core\MontVert.Consultation.Core.csproj" />
+    <ProjectReference Include="..\..\Modules\Restauration\MontVert.Restauration.Core\MontVert.Restauration.Core.csproj" />
+    <ProjectReference Include="..\..\Modules\Logistique\MontVert.Logistique.Core\MontVert.Logistique.Core.csproj" />
+  </ItemGroup>
+</Project>

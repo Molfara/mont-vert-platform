@@ -1,0 +1,21 @@
+# Environnement de développement local uniquement.
+# Les mots de passe ici sont des valeurs de dev, jamais à réutiliser ailleurs.
+services:
+  postgres:
+    image: postgres:17
+    container_name: montvert-postgres
+    environment:
+      POSTGRES_DB: montvert
+      POSTGRES_USER: montvert
+      POSTGRES_PASSWORD: montvert_dev
+    ports:
+      - "5433:5432"   # 5433 côté Mac : le port 5432 est déjà utilisé par un PostgreSQL local
+    volumes:
+      - montvert-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U montvert -d montvert"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  montvert-pgdata:

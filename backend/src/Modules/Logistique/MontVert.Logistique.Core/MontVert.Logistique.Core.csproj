@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\BuildingBlocks\MontVert.BuildingBlocks\MontVert.BuildingBlocks.csproj" />
+    <ProjectReference Include="..\..\Logistique\MontVert.Logistique.Contracts\MontVert.Logistique.Contracts.csproj" />
+    <ProjectReference Include="..\..\Admission\MontVert.Admission.Contracts\MontVert.Admission.Contracts.csproj" />
+    <ProjectReference Include="..\..\IdentiteAcces\MontVert.IdentiteAcces.Contracts\MontVert.IdentiteAcces.Contracts.csproj" />
+    <ProjectReference Include="..\..\Audit\MontVert.Audit.Contracts\MontVert.Audit.Contracts.csproj" />
+  </ItemGroup>
+</Project>
