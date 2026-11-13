@@ -1,111 +1,176 @@
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+  --fond: #f4f6f5;
+  --surface: #ffffff;
+  --texte: #1b2420;
+  --texte-doux: #4d5a54;
+  --bordure: #cdd6d1;
+  --accent: #1f6b4f;          /* vert Mont Vert, contraste AA sur blanc */
+  --accent-texte: #ffffff;
+  --accent-doux: #e3f0ea;
+  --focus: #0b57d0;
+  --vital: #a4161a;
+  --vital-fond: #fde8e8;
+  --eleve: #8a4b00;
+  --eleve-fond: #fff1dc;
+  --faible: #3d4a55;
+  --faible-fond: #e8edf1;
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
-
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--texte);
+  background: var(--fond);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
+    --fond: #121715;
+    --surface: #1b2220;
+    --texte: #e7ece9;
+    --texte-doux: #a8b5ae;
+    --bordure: #34403b;
+    --accent: #5cc49a;
+    --accent-texte: #0d1a14;
+    --accent-doux: #20352c;
+    --focus: #8ab4f8;
+    --vital: #ff8a8a;
+    --vital-fond: #3a1a1b;
+    --eleve: #ffbe6b;
+    --eleve-fond: #3a2a14;
+    --faible: #c3ccd4;
+    --faible-fond: #2a3138;
   }
 }
 
-#root {
-  width: 1126px;
-  max-width: 100%;
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fond); }
+h1, h2, h3 { margin: 0 0 0.5rem; line-height: 1.25; }
+h1 { font-size: 1.6rem; }
+h2 { font-size: 1.3rem; }
+h3 { font-size: 1.05rem; margin-top: 1.25rem; }
+
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+button {
+  font: inherit;
+  padding: 0.55rem 1.1rem;
+  border-radius: 8px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--accent-texte);
+  cursor: pointer;
+  min-height: 44px; /* cible tactile confortable (tablettes des soignants) */
+}
+button:disabled { opacity: 0.6; cursor: wait; }
+button.secondaire { background: transparent; color: var(--accent); }
+
+.entete {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.5rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--bordure);
+}
+.entete-clinique { margin: 0; color: var(--accent); font-weight: 600; font-size: 0.9rem; }
+
+.mise-en-page {
+  display: grid;
+  grid-template-columns: minmax(260px, 360px) 1fr;
+  gap: 1.25rem;
+  padding: 1.25rem 1.5rem;
+  max-width: 1200px;
   margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
+}
+@media (max-width: 760px) {
+  .mise-en-page { grid-template-columns: 1fr; padding: 1rem; }
+  .entete { padding: 1rem; }
+}
+
+.carte {
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: 12px;
+  padding: 1.25rem;
+}
+
+.champ { display: flex; flex-direction: column; gap: 0.25rem; margin-bottom: 0.9rem; border: 0; padding: 0; }
+.champ label, .champ legend { font-weight: 600; }
+.champ input[type='text'], .champ input[type='date'], .champ input[type='search'] {
+  font: inherit;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--bordure);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--texte);
+  min-height: 44px;
+}
+.champ input[aria-invalid='true'] { border-color: var(--vital); border-width: 2px; }
+.champ-erreur { margin: 0; color: var(--vital); font-size: 0.95rem; }
+
+.alerte {
+  background: var(--vital-fond);
+  color: var(--vital);
+  border-radius: 8px;
+  padding: 0.6rem 0.8rem;
+}
+.vide { color: var(--texte-doux); }
+.vide-selection { display: grid; place-items: center; min-height: 200px; text-align: center; color: var(--texte-doux); }
+.actions { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+
+.liste-patients { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.35rem; }
+.patient {
+  width: 100%;
+  text-align: left;
   display: flex;
   flex-direction: column;
-  box-sizing: border-box;
+  background: transparent;
+  color: var(--texte);
+  border: 1px solid transparent;
+}
+.patient:hover { background: var(--accent-doux); }
+.patient.selectionne { background: var(--accent-doux); border-color: var(--accent); }
+.patient-nom { font-weight: 600; }
+.patient-date { font-size: 0.9rem; color: var(--texte-doux); }
+
+.identite { color: var(--texte-doux); margin-top: 0; }
+
+.bandeau-vital {
+  background: var(--vital-fond);
+  color: var(--vital);
+  border-left: 5px solid var(--vital);
+  padding: 0.7rem 0.9rem;
+  border-radius: 6px;
+  font-weight: 700;
+  margin: 0.75rem 0;
 }
 
-body {
-  margin: 0;
-}
+.liste-allergies { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.4rem; }
+.liste-allergies li { display: flex; align-items: center; gap: 0.6rem; }
 
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
+.badge {
+  display: inline-block;
+  min-width: 4.8rem;
+  text-align: center;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
 }
+.badge-vitale { background: var(--vital-fond); color: var(--vital); }
+.badge-elevee { background: var(--eleve-fond); color: var(--eleve); }
+.badge-faible { background: var(--faible-fond); color: var(--faible); }
 
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
-}
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
-}
-p {
-  margin: 0;
-}
-
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
-}
-
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+.formulaire-allergie { border-top: 1px solid var(--bordure); margin-top: 1.25rem; padding-top: 0.5rem; }
+.choix-criticite { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.choix-criticite .option {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.8rem;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 44px;
 }

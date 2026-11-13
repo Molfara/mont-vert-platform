@@ -35,5 +35,6 @@
   </Folder>
   <Folder Name="/Tests/">
     <Project Path="tests/MontVert.ArchitectureTests/MontVert.ArchitectureTests.csproj" />
+    <Project Path="tests/MontVert.IntegrationTests/MontVert.IntegrationTests.csproj" />
   </Folder>
 </Solution>

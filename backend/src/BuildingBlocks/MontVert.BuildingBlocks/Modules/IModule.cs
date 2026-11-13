@@ -17,4 +17,8 @@ public interface IModule
     void RegisterServices(IServiceCollection services, IConfiguration configuration);
 
     void MapEndpoints(IEndpointRouteBuilder endpoints);
+
+    /// <summary>Appelé une fois au démarrage, après la construction de l'application
+    /// (ex. appliquer les migrations du schéma du module).</summary>
+    Task InitializeAsync(IServiceProvider services, CancellationToken cancellationToken) => Task.CompletedTask;
 }

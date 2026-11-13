@@ -1,10 +1,15 @@
+using System.Text.Json.Serialization;
 using MontVert.Api;
 using MontVert.BuildingBlocks.Events;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi();
+builder.Services.AddProblemDetails();
 builder.Services.AddInProcessEventBus();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.ConfigureHttpJsonOptions(options =>
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 foreach (var module in ModuleCatalog.All)
 {
@@ -23,6 +28,11 @@ app.MapGet("/api/modules", () => ModuleCatalog.All.Select(m => m.Name));
 foreach (var module in ModuleCatalog.All)
 {
     module.MapEndpoints(app);
+}
+
+foreach (var module in ModuleCatalog.All)
+{
+    await module.InitializeAsync(app.Services, app.Lifetime.ApplicationStopping);
 }
 
 app.Run();

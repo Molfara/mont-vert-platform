@@ -43,8 +43,11 @@ public class ModuleBoundaryTests
     [MemberData(nameof(ModuleAssemblies.AllModules), MemberType = typeof(ModuleAssemblies))]
     public void Seule_la_classe_Module_est_publique_dans_Core(string module)
     {
+        // Exception unique : les migrations EF Core sont générées en public par l'outil dotnet-ef.
+        // Elles restent inaccessibles aux autres modules, qui ne référencent jamais un projet Core.
         var publics = ModuleAssemblies.Core(module)
             .GetExportedTypes()
+            .Where(t => t.Namespace?.EndsWith(".Migrations") != true)
             .Select(t => t.FullName ?? t.Name)
             .ToList();
 

@@ -59,8 +59,30 @@ La spécialité du médecin est un **attribut** (rôle Médecin + Spécialité),
 - Données de test uniquement fictives. Aucune vraie donnée de santé dans le dépôt.
 - Pas de secrets dans le code ; la chaîne de connexion de dev est dans `appsettings.Development.json`.
 
+## Migrations EF Core (une par module, dans `{Module}.Core/Infrastructure/Migrations`)
+
+```bash
+cd backend && dotnet ef migrations add <NomMigration> \
+  --project src/Modules/<Module>/MontVert.<Module>.Core \
+  --startup-project src/Host/MontVert.Api \
+  --context <Module>DbContext --output-dir Infrastructure/Migrations
+```
+
+Les migrations sont appliquées au démarrage par `IModule.InitializeAsync`.
+Chaque module garde sa table d'historique `__ef_migrations_history` dans son propre schéma.
+
+## Tests
+
+- `MontVert.ArchitectureTests` : frontières des modules (rapide, sans Docker).
+- `MontVert.IntegrationTests` : API complète + PostgreSQL jetable via Testcontainers (**Docker doit tourner**).
+  Chaque nouvelle fonctionnalité d'API arrive avec ses tests d'intégration (cas nominal + erreurs).
+
 ## État actuel
 
-Squelette : modules vides avec endpoint `GET /api/{module}/status`, bus d'événements in-process sans outbox,
-pas encore d'EF Core ni d'authentification. Npgsql pour EF Core 11 n'existe qu'en RC (nov. 2026) —
-vérifier la version stable avant de l'ajouter.
+- **DossierPatient** : implémenté — patients (création, recherche, détail) et allergies (déclaration, anti-doublon,
+  tri par criticité, événement `AllergieDeclaree`). Écran React dans `frontend/src/features/dossier-patient`.
+- Autres modules : vides (`GET /api/{module}/status`).
+- Pas encore d'authentification ni de journal d'audit (TODO F1.3 dans les endpoints).
+- Bus d'événements in-process **sans outbox** (TODO risque R5).
+- Npgsql pour EF Core 11 n'existe qu'en RC (nov. 2026) et impose EF Core = rc.3 :
+  passer Npgsql, EF Core Design et l'outil dotnet-ef en stable **ensemble**.
