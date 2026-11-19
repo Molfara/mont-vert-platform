@@ -1,26 +1,32 @@
 # Mont Vert Platform
 
-Système d'information de la Clinique du Mont Vert — **monolithe modulaire**.
-Projet d'étude. Les documents de conception (dossier d'architecture, cahiers des charges)
-sont dans `/Users/missmo/Mont Vert/` ; ils font référence pour le métier.
+Système d'information de la Clinique du Mont Vert — **monolithe modulaire**. Projet d'étude.
+
+Documents de conception (référence pour le métier) — à lire **quand la tâche les concerne**, pas systématiquement :
+
+- `docs/conception/` — dossier d'architecture (C4), cahiers des charges, parcours clinique
+- `docs/adr/` — décisions d'architecture (ADR-003 données, ADR-004 communication, …)
+- `docs/securite/` — règles d'accès aux données de santé (**brouillon, non actif**)
 
 ## Stack
 
-- Backend : C# / .NET 11, ASP.NET Core (minimal APIs), `backend/MontVert.slnx`
+- Backend : C# / .NET 11, ASP.NET Core (minimal APIs, pas de contrôleurs), `backend/MontVert.slnx`
 - Base : PostgreSQL 17 via Docker (`docker compose up -d`, port **5433** côté Mac)
 - Frontend : React + TypeScript (Vite), `frontend/`, proxy `/api` → `http://localhost:5299`
-- Tests : xUnit + NetArchTest (`backend/tests/MontVert.ArchitectureTests`)
+- Tests : xUnit + NetArchTest + Testcontainers
 
 ## Commandes
 
 ```bash
 docker compose up -d                                   # PostgreSQL
-cd backend && dotnet build && dotnet test              # build + tests d'architecture
+cd backend && dotnet build && dotnet test              # build + tous les tests
 cd backend && dotnet run --project src/Host/MontVert.Api --launch-profile http   # API sur :5299
 cd frontend && npm run dev                             # UI sur :5173
+cd frontend && npm run lint && npm run build           # vérification frontend (ESLint + tsc)
 ```
 
-`dotnet build` traite les warnings comme des erreurs. Toujours lancer `dotnet test` avant de dire qu'une tâche est finie.
+`dotnet build` traite les warnings comme des erreurs.
+Une tâche n'est **finie** que si `dotnet test` passe (et la vérification frontend si le frontend a changé).
 
 ## Modules
 
@@ -42,22 +48,47 @@ La spécialité du médecin est un **attribut** (rôle Médecin + Spécialité),
    - `MontVert.{Module}.Contracts` — **public** : interfaces de service, DTO, événements (`IntegrationEvent`).
    - `MontVert.{Module}.Core` — **tout en `internal`** sauf la classe `{Module}Module : IModule`.
 2. Un module n'appelle un autre module **que via son projet Contracts**. Jamais de référence à un autre `*.Core`.
-3. Les dépendances suivent le tableau ci-dessus, sans cycle. Pour ajouter une dépendance, mettre à jour ce tableau
-   **et** demander d'abord à l'utilisatrice.
+3. Les dépendances suivent le tableau ci-dessus, sans cycle. Pour ajouter une dépendance :
+   **demander d'abord à l'utilisatrice**, puis mettre à jour ce tableau.
 4. Communication (ADR-004) :
    - lecture synchrone → interface publiée dans Contracts (ex. `IDossierPatientService.GetAllergiesAsync`) ;
-   - notification multi-consommateurs → événement publié via `IEventBus` (ex. `PatientAdmis`), handler `internal` dans le module consommateur.
+   - notification multi-consommateurs → événement via `IEventBus` (ex. `PatientAdmis`),
+     handler `internal` dans le module consommateur.
 5. Données (ADR-003) : un schéma PostgreSQL par module (`admission`, `dossier_patient`, …), un `DbContext` par module.
    **Jamais** de jointure SQL ni de requête vers le schéma d'un autre module.
 6. Le schéma `audit` est en ajout seul : pas d'UPDATE ni de DELETE.
 7. Endpoints d'un module : sous `/api/{module.Name}`, déclarés dans `MapEndpoints` du module.
-8. Si un test d'architecture échoue, corriger la dépendance — **ne jamais modifier ou désactiver le test** pour le faire passer.
+8. Si un test d'architecture échoue, corriger la dépendance — **ne jamais modifier ou désactiver le test**.
+
+## Événements
+
+- Les handlers sont **idempotents** (un même événement reçu deux fois ne produit pas d'effet double).
+- Bus in-process **sans outbox** (risque R5) : un événement peut être perdu si l'application s'arrête.
+  Ne pas s'appuyer sur un événement pour une cohérence critique. Ne pas implémenter d'outbox sans demande explicite.
+
+## Données de santé
+
+- Données de test **uniquement fictives**. Aucune vraie donnée de santé dans le dépôt.
+- Jamais de données de santé (nom + diagnostic, allergies, prescriptions…) dans les logs techniques.
+- DTO minimaux : ne renvoyer que les champs nécessaires à l'écran ou au consommateur.
+- Authentification et audit pas encore implémentés (F1.3) : **pas d'authentification « provisoire »** maison,
+  laisser un `// TODO F1.3`.
+- Règles d'accès (qui peut lire quel dossier) : en cours de rédaction dans `docs/securite/` (brouillon **non actif**).
+  Ne pas les implémenter tant qu'elles ne sont pas validées, et ne pas les inventer.
+- Pas de secrets dans le code ; la chaîne de connexion de dev est dans `appsettings.Development.json`.
 
 ## Conventions
 
 - Vocabulaire métier en français (Patient, Sejour, Allergie, Chambre), code technique en anglais (Repository, Handler).
-- Données de test uniquement fictives. Aucune vraie donnée de santé dans le dépôt.
-- Pas de secrets dans le code ; la chaîne de connexion de dev est dans `appsettings.Development.json`.
+- Frontend : une feature par module dans `frontend/src/features/{module}/` ;
+  appels API hors des composants (`features/{module}/api.ts`) ; règles métier côté backend, pas dupliquées dans l'UI.
+
+## Façon de travailler
+
+- Ne pas ajouter de dépendance NuGet ou npm sans me demander.
+- Ne pas modifier de code hors du périmètre de la tâche.
+- En fin de tâche : lister les tests non exécutés et les problèmes restants.
+- Si la tâche change l'état du projet, mettre à jour la section « État actuel » ci-dessous.
 
 ## Migrations EF Core (une par module, dans `{Module}.Core/Infrastructure/Migrations`)
 
@@ -69,7 +100,8 @@ cd backend && dotnet ef migrations add <NomMigration> \
 ```
 
 Les migrations sont appliquées au démarrage par `IModule.InitializeAsync`.
-Chaque module garde sa table d'historique `__ef_migrations_history` dans son propre schéma.
+Chaque module garde sa table d'historique `__ef_migrations_history` dans son propre schéma — ne pas changer ce nom.
+Ne jamais modifier une migration déjà appliquée : en créer une nouvelle.
 
 ## Tests
 
@@ -82,7 +114,7 @@ Chaque module garde sa table d'historique `__ef_migrations_history` dans son pro
 - **DossierPatient** : implémenté — patients (création, recherche, détail) et allergies (déclaration, anti-doublon,
   tri par criticité, événement `AllergieDeclaree`). Écran React dans `frontend/src/features/dossier-patient`.
 - Autres modules : vides (`GET /api/{module}/status`).
-- Pas encore d'authentification ni de journal d'audit (TODO F1.3 dans les endpoints).
-- Bus d'événements in-process **sans outbox** (TODO risque R5).
+- Pas encore d'authentification ni de journal d'audit (F1.3).
+- Bus d'événements sans outbox (R5).
 - Npgsql pour EF Core 11 n'existe qu'en RC (nov. 2026) et impose EF Core = rc.3 :
   passer Npgsql, EF Core Design et l'outil dotnet-ef en stable **ensemble**.
