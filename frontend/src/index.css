@@ -1,45 +1,38 @@
 :root {
-  --fond: #f4f6f5;
+  /* Palette Mont Vert (dérivée du logo : bleu → sarcelle → menthe, + rose et sable chauds)
+       Bleu     #6A9FCB   Sarcelle #5FBDB0   Menthe #7ADBA3
+       Rose     #F0A3B5   Sable    #F3C98B
+     Les teintes claires servent de fonds ; le texte reste graphite (contraste AA). */
+  --bleu: #6a9fcb;
+  --sarcelle: #5fbdb0;
+  --menthe: #7adba3;
+  --rose: #f0a3b5;
+  --sable: #f3c98b;
+  --degrade: linear-gradient(90deg, var(--bleu), var(--sarcelle) 55%, var(--menthe));
+
+  --fond: #ffffff;
   --surface: #ffffff;
-  --texte: #1b2420;
-  --texte-doux: #4d5a54;
-  --bordure: #cdd6d1;
-  --accent: #1f6b4f;          /* vert Mont Vert, contraste AA sur blanc */
-  --accent-texte: #ffffff;
-  --accent-doux: #e3f0ea;
-  --focus: #0b57d0;
-  --vital: #a4161a;
-  --vital-fond: #fde8e8;
-  --eleve: #8a4b00;
-  --eleve-fond: #fff1dc;
-  --faible: #3d4a55;
-  --faible-fond: #e8edf1;
+  --texte: #2e3236;           /* graphite */
+  --texte-doux: #5f666c;
+  --bordure: #dfe4e6;
+  --accent: var(--sarcelle);
+  --accent-fort: #2f8f84;     /* sarcelle foncé : bords, sélection (3:1 sur blanc) */
+  --accent-texte: #1f2a2e;
+  --accent-doux: #e6f6f2;
+  --focus: #3c72a3;           /* bleu foncé, visible sur blanc */
+  --vital: #9b1d3c;           /* framboise foncé */
+  --vital-fond: #fbe1e7;      /* rose éclairci */
+  --vital-bord: var(--rose);
+  --eleve: #6b4600;
+  --eleve-fond: #fbe9cc;      /* sable éclairci */
+  --faible: #24496b;
+  --faible-fond: #dfecf6;     /* bleu éclairci */
 
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   font-size: 17px;
   line-height: 1.5;
   color: var(--texte);
   background: var(--fond);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --fond: #121715;
-    --surface: #1b2220;
-    --texte: #e7ece9;
-    --texte-doux: #a8b5ae;
-    --bordure: #34403b;
-    --accent: #5cc49a;
-    --accent-texte: #0d1a14;
-    --accent-doux: #20352c;
-    --focus: #8ab4f8;
-    --vital: #ff8a8a;
-    --vital-fond: #3a1a1b;
-    --eleve: #ffbe6b;
-    --eleve-fond: #3a2a14;
-    --faible: #c3ccd4;
-    --faible-fond: #2a3138;
-  }
 }
 
 * { box-sizing: border-box; }
@@ -55,14 +48,14 @@ button {
   font: inherit;
   padding: 0.55rem 1.1rem;
   border-radius: 8px;
-  border: 1px solid var(--accent);
-  background: var(--accent);
+  border: 1px solid var(--accent-fort);
+  background: var(--degrade);
   color: var(--accent-texte);
   cursor: pointer;
   min-height: 44px; /* cible tactile confortable (tablettes des soignants) */
 }
 button:disabled { opacity: 0.6; cursor: wait; }
-button.secondaire { background: transparent; color: var(--accent); }
+button.secondaire { background: var(--surface); color: var(--texte); border-color: var(--texte-doux); }
 
 .entete {
   display: flex;
@@ -71,9 +64,10 @@ button.secondaire { background: transparent; color: var(--accent); }
   gap: 1rem;
   padding: 1rem 1.5rem;
   background: var(--surface);
-  border-bottom: 1px solid var(--bordure);
+  border-bottom: 4px solid transparent;
+  border-image: var(--degrade) 1;
 }
-.entete-clinique { margin: 0; color: var(--accent); font-weight: 600; font-size: 0.9rem; }
+.entete-clinique { margin: 0; color: var(--texte-doux); font-weight: 600; font-size: 0.9rem; }
 
 .mise-en-page {
   display: grid;
@@ -130,7 +124,7 @@ button.secondaire { background: transparent; color: var(--accent); }
   border: 1px solid transparent;
 }
 .patient:hover { background: var(--accent-doux); }
-.patient.selectionne { background: var(--accent-doux); border-color: var(--accent); }
+.patient.selectionne { background: var(--accent-doux); border-color: var(--accent-fort); }
 .patient-nom { font-weight: 600; }
 .patient-date { font-size: 0.9rem; color: var(--texte-doux); }
 
@@ -139,7 +133,7 @@ button.secondaire { background: transparent; color: var(--accent); }
 .bandeau-vital {
   background: var(--vital-fond);
   color: var(--vital);
-  border-left: 5px solid var(--vital);
+  border-left: 5px solid var(--vital-bord);
   padding: 0.7rem 0.9rem;
   border-radius: 6px;
   font-weight: 700;
