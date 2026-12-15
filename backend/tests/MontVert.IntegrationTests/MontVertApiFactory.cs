@@ -1,3 +1,7 @@
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.OpenIdConnect;
+using Microsoft.IdentityModel.Protocols;
+using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -30,7 +34,55 @@ public sealed class MontVertApiFactory : WebApplicationFactory<Program>, IAsyncL
     {
         builder.UseSetting("ConnectionStrings:MontVert", _postgres.GetConnectionString());
         builder.ConfigureTestServices(services =>
-            services.AddSingleton<IIntegrationEventHandler<AllergieDeclaree>>(AllergiesDeclarees));
+        {
+            services.AddSingleton<IIntegrationEventHandler<AllergieDeclaree>>(AllergiesDeclarees);
+
+            // Keycloak remplacé par un schéma de test (voir AuthentificationDeTest).
+            services.AddAuthentication()
+                .AddScheme<AuthenticationSchemeOptions, AuthentificationDeTest>(AuthentificationDeTest.Schema, _ => { });
+            services.PostConfigure<AuthenticationOptions>(o =>
+            {
+                o.DefaultScheme = AuthentificationDeTest.Schema;
+                o.DefaultAuthenticateScheme = AuthentificationDeTest.Schema;
+                o.DefaultChallengeScheme = AuthentificationDeTest.Schema;
+                o.DefaultForbidScheme = AuthentificationDeTest.Schema;
+            });
+
+            // Le défi OIDC ne contacte pas Keycloak : configuration statique, et l'adresse de retour
+            // retenue est exposée dans un en-tête pour vérifier la protection contre les redirections ouvertes.
+            services.PostConfigure<OpenIdConnectOptions>(OpenIdConnectDefaults.AuthenticationScheme, o =>
+            {
+                o.ConfigurationManager = new StaticConfigurationManager<OpenIdConnectConfiguration>(
+                    new OpenIdConnectConfiguration { Issuer = "https://idp.test", AuthorizationEndpoint = "https://idp.test/auth" });
+                o.Events.OnRedirectToIdentityProvider = ctx =>
+                {
+                    ctx.Response.Headers[EnTeteRetourOidc] = ctx.Properties.RedirectUri;
+                    return Task.CompletedTask;
+                };
+            });
+        });
+    }
+
+    public const string EnTeteRetourOidc = "X-Test-Retour-Oidc";
+
+    /// <summary>Client HTTP d'un médecin de la spécialité donnée.</summary>
+    public HttpClient ClientMedecin(string specialite)
+    {
+        var client = ClientEnTantQue(MontVert.IdentiteAcces.Contracts.Roles.Medecin);
+        client.DefaultRequestHeaders.Add(AuthentificationDeTest.EnTeteSpecialite, specialite);
+        return client;
+    }
+
+    /// <summary>Client HTTP authentifié avec les rôles donnés ; sans rôle, client anonyme.</summary>
+    public HttpClient ClientEnTantQue(params string[] roles)
+    {
+        var client = CreateClient();
+        if (roles.Length > 0)
+        {
+            client.DefaultRequestHeaders.Add(AuthentificationDeTest.EnTeteRoles, string.Join(',', roles));
+        }
+
+        return client;
     }
 }
 

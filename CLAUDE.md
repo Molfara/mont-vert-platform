@@ -6,19 +6,20 @@ Documents de conception (référence pour le métier) — à lire **quand la tâ
 
 - `docs/conception/` — dossier d'architecture (C4), cahiers des charges, parcours clinique
 - `docs/adr/` — décisions d'architecture (ADR-003 données, ADR-004 communication, …)
-- `docs/securite/` — règles d'accès aux données de santé (**brouillon, non actif**)
+- `docs/securite/` — matrice d'accès par rôle (section Dossier Patient **validée**, le reste en proposition)
 
 ## Stack
 
 - Backend : C# / .NET 11, ASP.NET Core (minimal APIs, pas de contrôleurs), `backend/MontVert.slnx`
 - Base : PostgreSQL 17 via Docker (`docker compose up -d`, port **5433** côté Mac)
+- Identité : Keycloak 26 via Docker (port **8180**, realm `montvert`, `keycloak/montvert-realm.json`) — OIDC en mode BFF (cookie de session, aucun jeton dans le navigateur)
 - Frontend : React + TypeScript (Vite), `frontend/`, proxy `/api` → `http://localhost:5299`
 - Tests : xUnit + NetArchTest + Testcontainers
 
 ## Commandes
 
 ```bash
-docker compose up -d                                   # PostgreSQL
+docker compose up -d                                   # PostgreSQL + Keycloak
 cd backend && dotnet build && dotnet test              # build + tous les tests
 cd backend && dotnet run --project src/Host/MontVert.Api --launch-profile http   # API sur :5299
 cd frontend && npm run dev                             # UI sur :5173
@@ -40,7 +41,12 @@ Une tâche n'est **finie** que si `dotnet test` passe (et la vérification front
 | IdentiteAcces | Transversal : authentification, rôles (RBAC) | — |
 | Audit | Transversal : journal immuable des accès aux données de santé | — |
 
-La spécialité du médecin est un **attribut** (rôle Médecin + Spécialité), pas un module.
+La spécialité du médecin est un **attribut** (rôle Médecin + Spécialité, claim `specialite`), pas un module.
+Règle validée : données générales (allergies) modifiables par tout médecin ; section de spécialité modifiable
+par les seuls médecins de cette spécialité ; mesures (saisies par médecin ou infirmier) corrigées uniquement
+par le médecin du rendez-vous en cours (ou par l'infirmier auteur lors d'un examen planifié) ;
+médecin sans spécialité = erreur de configuration, écriture refusée
+(détail et questions ouvertes : `docs/securite/matrice-acces-par-role.md`). Contrôle par section : avec Consultation.
 
 ## Règles d'architecture (non négociables)
 
@@ -73,8 +79,12 @@ La spécialité du médecin est un **attribut** (rôle Médecin + Spécialité),
 - DTO minimaux : ne renvoyer que les champs nécessaires à l'écran ou au consommateur.
 - Authentification et audit pas encore implémentés (F1.3) : **pas d'authentification « provisoire »** maison,
   laisser un `// TODO F1.3`.
-- Règles d'accès (qui peut lire quel dossier) : en cours de rédaction dans `docs/securite/` (brouillon **non actif**).
-  Ne pas les implémenter tant qu'elles ne sont pas validées, et ne pas les inventer.
+- Règles d'accès : `docs/securite/matrice-acces-par-role.md`. N'implémenter que les sections **VALIDÉES** ;
+  toute nouvelle permission ou attribution de rôle doit d'abord être validée par l'utilisatrice. Ne pas les inventer.
+- Autorisation : chaque endpoint déclare `.RequireAuthorization(Permissions.{Module}.{Action})`
+  (constantes dans `IdentiteAcces.Contracts`) ; l'attribution rôle → permissions vit **uniquement** dans
+  `IdentiteAcces.Core/Autorisation/MatriceAcces.cs`. Sans `RequireAuthorization`, un endpoint exige
+  quand même un utilisateur connecté (fallback policy). Les endpoints ne testent jamais un rôle directement.
 - Pas de secrets dans le code ; la chaîne de connexion de dev est dans `appsettings.Development.json`.
 
 ## Conventions
@@ -114,7 +124,13 @@ Ne jamais modifier une migration déjà appliquée : en créer une nouvelle.
 - **DossierPatient** : implémenté — patients (création, recherche, détail) et allergies (déclaration, anti-doublon,
   tri par criticité, événement `AllergieDeclaree`). Écran React dans `frontend/src/features/dossier-patient`.
 - Autres modules : vides (`GET /api/{module}/status`).
-- Pas encore d'authentification ni de journal d'audit (F1.3).
+- **IdentiteAcces** : connexion via Keycloak (`/api/identite-acces/connexion`, `/deconnexion`, `/moi`), rôles → permissions,
+  endpoints Dossier Patient protégés. Comptes de test fictifs, mot de passe `montvert` : médecins `generaliste`, `cardiologue`, `orthopediste`
+  (rôle `medecin` + attribut `specialite`) ; autres rôles : identifiant = rôle (`infirmier`, `accueil`, `cuisine`, `dsi`…).
+  Connexion par identifiant **ou** e-mail professionnel (`cardiologue@montvert.test`…).
+  Après `docker compose up --force-recreate keycloak` (nouvelles clés de signature), redémarrer l'API. Console Keycloak : http://localhost:8180 (admin / admin_dev).
+  Tests d'intégration : schéma d'authentification de test (en-tête `X-Test-Roles`), Keycloak non requis.
+- Pas encore de journal d'audit (F1.3), y compris pour les accès refusés.
 - Bus d'événements sans outbox (R5).
 - Npgsql pour EF Core 11 n'existe qu'en RC (nov. 2026) et impose EF Core = rc.3 :
   passer Npgsql, EF Core Design et l'outil dotnet-ef en stable **ensemble**.

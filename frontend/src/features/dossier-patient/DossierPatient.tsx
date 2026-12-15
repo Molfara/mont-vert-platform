@@ -11,7 +11,7 @@ import { ChampTexte } from './ChampTexte'
 import { age, dateFr } from './format'
 
 /** Monté avec key={patientId} par le parent : changer de patient repart d'un état vide. */
-export function DossierPatient({ patientId }: { patientId: string }) {
+export function DossierPatient({ patientId, peutDeclarerAllergie }: { patientId: string; peutDeclarerAllergie: boolean }) {
   const [patient, setPatient] = useState<PatientDetail | null>(null)
   const [erreurChargement, setErreurChargement] = useState<string | null>(null)
 
@@ -59,10 +59,12 @@ export function DossierPatient({ patientId }: { patientId: string }) {
         </ul>
       )}
 
-      <FormulaireAllergie
-        patientId={patient.id}
-        onDeclaree={() => obtenirPatient(patient.id).then(setPatient)}
-      />
+      {peutDeclarerAllergie && (
+        <FormulaireAllergie
+          patientId={patient.id}
+          onDeclaree={() => obtenirPatient(patient.id).then(setPatient)}
+        />
+      )}
     </section>
   )
 }

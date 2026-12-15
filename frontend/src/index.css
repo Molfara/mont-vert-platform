@@ -168,3 +168,20 @@ button.secondaire { background: var(--surface); color: var(--texte); border-colo
   cursor: pointer;
   min-height: 44px;
 }
+
+/* Identité & accès */
+.ecran-connexion { display: grid; place-items: center; min-height: 100vh; padding: 1rem; }
+.ecran-connexion .carte { max-width: 420px; text-align: center; display: flex; flex-direction: column; gap: 0.75rem; align-items: center; }
+.logo-connexion { width: 100%; max-width: 300px; height: auto; }
+a.bouton {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 0.55rem 1.4rem; border-radius: 8px;
+  border: 1px solid var(--accent-fort); background: var(--degrade);
+  color: var(--accent-texte); font-weight: 600; text-decoration: none;
+}
+.entete-actions { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; justify-content: flex-end; }
+.bloc-utilisateur { display: flex; align-items: center; gap: 0.75rem; }
+.bloc-utilisateur p { margin: 0; display: flex; flex-direction: column; text-align: right; line-height: 1.3; }
+.utilisateur-nom { font-weight: 600; }
+.utilisateur-role { font-size: 0.9rem; color: var(--texte-doux); }
+.mise-en-page-simple { padding: 1.25rem 1.5rem; max-width: 1200px; margin: 0 auto; }

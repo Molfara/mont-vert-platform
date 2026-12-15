@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using MontVert.DossierPatient.Contracts;
+using MontVert.IdentiteAcces.Contracts;
 
 namespace MontVert.IntegrationTests;
 
@@ -15,7 +16,8 @@ public sealed class DossierPatientTests(MontVertApiFactory factory) : IClassFixt
         Converters = { new JsonStringEnumConverter() },
     };
 
-    private readonly HttpClient _client = factory.CreateClient();
+    // Le médecin a tous les droits sur le dossier patient : ces tests portent sur le métier, pas sur les droits.
+    private readonly HttpClient _client = factory.ClientEnTantQue(Roles.Medecin);
 
     private sealed record PatientDetail(Guid Id, string Nom, string Prenom, DateOnly DateNaissance, List<AllergieDto> Allergies);
 

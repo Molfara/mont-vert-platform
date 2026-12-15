@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -8,6 +9,7 @@ using MontVert.DossierPatient.Application;
 using MontVert.DossierPatient.Contracts;
 using MontVert.DossierPatient.Domain;
 using MontVert.DossierPatient.Infrastructure;
+using MontVert.IdentiteAcces.Contracts;
 
 namespace MontVert.DossierPatient.Endpoints;
 
@@ -28,10 +30,15 @@ internal static class DossierPatientEndpoints
 
     public static void Map(RouteGroupBuilder group)
     {
-        group.MapGet("/patients", RechercherPatients);
-        group.MapPost("/patients", CreerPatient);
-        group.MapGet("/patients/{patientId:guid}", ObtenirPatient).WithName("ObtenirPatient");
-        group.MapPost("/patients/{patientId:guid}/allergies", DeclarerAllergie);
+        // Droits par rôle : voir docs/securite/matrice-acces-par-role.md (module IdentiteAcces).
+        group.MapGet("/patients", RechercherPatients)
+            .RequireAuthorization(Permissions.DossierPatient.LirePatients);
+        group.MapPost("/patients", CreerPatient)
+            .RequireAuthorization(Permissions.DossierPatient.CreerPatient);
+        group.MapGet("/patients/{patientId:guid}", ObtenirPatient).WithName("ObtenirPatient")
+            .RequireAuthorization(Permissions.DossierPatient.LirePatients);
+        group.MapPost("/patients/{patientId:guid}/allergies", DeclarerAllergie)
+            .RequireAuthorization(Permissions.DossierPatient.DeclarerAllergie);
     }
 
     // TODO (F1.3 / RM4) : journaliser chaque accès dans le module Audit quand il sera implémenté.
@@ -87,7 +94,7 @@ internal static class DossierPatientEndpoints
     }
 
     private static async Task<Results<Ok<PatientDetail>, NotFound>> ObtenirPatient(
-        Guid patientId, DossierPatientDbContext db, CancellationToken ct)
+        Guid patientId, ClaimsPrincipal utilisateur, DossierPatientDbContext db, CancellationToken ct)
     {
         var patient = await db.Patients
             .AsNoTracking()
@@ -98,8 +105,11 @@ internal static class DossierPatientEndpoints
             return TypedResults.NotFound();
         }
 
-        var allergies = AllergieOrdering.LesPlusGravesDabord(
-            patient.Allergies.Select(a => new AllergieDto(a.Id, a.Libelle, a.Criticite, a.DeclareeLe)));
+        // Moindre privilège : les allergies ne sont renvoyées qu'aux rôles autorisés à les lire.
+        var allergies = utilisateur.APermission(Permissions.DossierPatient.LireAllergies)
+            ? AllergieOrdering.LesPlusGravesDabord(
+                patient.Allergies.Select(a => new AllergieDto(a.Id, a.Libelle, a.Criticite, a.DeclareeLe)))
+            : [];
         return TypedResults.Ok(new PatientDetail(patient.Id, patient.Nom, patient.Prenom, patient.DateNaissance, allergies));
     }
 

@@ -1,0 +1,366 @@
+{
+  "realm": "montvert",
+  "enabled": true,
+  "displayName": "Clinique du Mont Vert (dev)",
+  "sslRequired": "external",
+  "loginWithEmailAllowed": true,
+  "bruteForceProtected": true,
+  "roles": {
+    "realm": [
+      {
+        "name": "medecin",
+        "description": "Médecin"
+      },
+      {
+        "name": "infirmier",
+        "description": "Infirmier"
+      },
+      {
+        "name": "accueil",
+        "description": "Accueil"
+      },
+      {
+        "name": "cuisine",
+        "description": "Cuisine"
+      },
+      {
+        "name": "entretien",
+        "description": "Entretien"
+      },
+      {
+        "name": "rh",
+        "description": "Ressources humaines"
+      },
+      {
+        "name": "parc-auto",
+        "description": "Parc automobile"
+      },
+      {
+        "name": "dsi",
+        "description": "Service informatique"
+      },
+      {
+        "name": "direction",
+        "description": "Direction"
+      },
+      {
+        "name": "dpo",
+        "description": "Délégué à la protection des données"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "montvert-web",
+      "name": "Mont Vert Platform",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "montvert-web-dev-secret",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "http://localhost:5173/api/identite-acces/signin-oidc"
+      ],
+      "webOrigins": [
+        "http://localhost:5173"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:5173/api/identite-acces/signout-callback-oidc"
+      },
+      "protocolMappers": [
+        {
+          "name": "roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "claim.name": "roles",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        },
+        {
+          "name": "specialite",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "specialite",
+            "claim.name": "specialite",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "generaliste",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Hélène",
+      "lastName": "Fabre",
+      "email": "generaliste@montvert.test",
+      "requiredActions": [],
+      "attributes": {
+        "specialite": [
+          "generaliste"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "montvert",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "medecin"
+      ]
+    },
+    {
+      "username": "cardiologue",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Thomas",
+      "lastName": "Perrin",
+      "email": "cardiologue@montvert.test",
+      "requiredActions": [],
+      "attributes": {
+        "specialite": [
+          "cardiologue"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "montvert",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "medecin"
+      ]
+    },
+    {
+      "username": "orthopediste",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Claire",
+      "lastName": "Morel",
+      "email": "orthopediste@montvert.test",
+      "requiredActions": [],
+      "attributes": {
+        "specialite": [
+          "chirurgien-orthopediste"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "montvert",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "medecin"
+      ]
+    },
+    {
+      "username": "infirmier",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Julien",
+      "lastName": "Roux",
+      "email": "infirmier@montvert.test",
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "montvert",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "infirmier"
+      ]
+    },
+    {
+      "username": "accueil",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Sonia",
+      "lastName": "Blanc",
+      "email": "accueil@montvert.test",
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "montvert",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "accueil"
+      ]
+    },
+    {
+      "username": "cuisine",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Marc",
+      "lastName": "Girard",
+      "email": "cuisine@montvert.test",
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "montvert",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "cuisine"
+      ]
+    },
+    {
+      "username": "entretien",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Nadia",
+      "lastName": "Faure",
+      "email": "entretien@montvert.test",
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "montvert",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "entretien"
+      ]
+    },
+    {
+      "username": "rh",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Lucas",
+      "lastName": "Mercier",
+      "email": "rh@montvert.test",
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "montvert",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "rh"
+      ]
+    },
+    {
+      "username": "parc-auto",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Paul",
+      "lastName": "Lambert",
+      "email": "parc-auto@montvert.test",
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "montvert",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "parc-auto"
+      ]
+    },
+    {
+      "username": "dsi",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Inès",
+      "lastName": "Bonnet",
+      "email": "dsi@montvert.test",
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "montvert",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "dsi"
+      ]
+    },
+    {
+      "username": "direction",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Anne",
+      "lastName": "Chevalier",
+      "email": "direction@montvert.test",
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "montvert",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "direction"
+      ]
+    },
+    {
+      "username": "dpo",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Yves",
+      "lastName": "Garnier",
+      "email": "dpo@montvert.test",
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "montvert",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "dpo"
+      ]
+    }
+  ],
+  "components": {
+    "org.keycloak.userprofile.UserProfileProvider": [
+      {
+        "providerId": "declarative-user-profile",
+        "subComponents": {},
+        "config": {
+          "kc.user.profile.config": [
+            "{\"attributes\": [{\"name\": \"username\", \"displayName\": \"${username}\", \"validations\": {\"length\": {\"min\": 3, \"max\": 255}, \"username-prohibited-characters\": {}, \"up-username-not-idn-homograph\": {}}, \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\", \"user\"]}, \"multivalued\": false}, {\"name\": \"email\", \"displayName\": \"${email}\", \"validations\": {\"email\": {}, \"length\": {\"max\": 255}}, \"required\": {\"roles\": [\"user\"]}, \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\", \"user\"]}, \"multivalued\": false}, {\"name\": \"firstName\", \"displayName\": \"${firstName}\", \"validations\": {\"length\": {\"max\": 255}}, \"required\": {\"roles\": [\"user\"]}, \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\", \"user\"]}, \"multivalued\": false}, {\"name\": \"lastName\", \"displayName\": \"${lastName}\", \"validations\": {\"length\": {\"max\": 255}}, \"required\": {\"roles\": [\"user\"]}, \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\", \"user\"]}, \"multivalued\": false}, {\"name\": \"specialite\", \"displayName\": \"Spécialité médicale\", \"validations\": {\"options\": {\"options\": [\"generaliste\", \"cardiologue\", \"chirurgien-orthopediste\"]}}, \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\"]}, \"multivalued\": false}], \"groups\": [{\"name\": \"user-metadata\", \"displayHeader\": \"User metadata\", \"displayDescription\": \"Attributes, which refer to user metadata\"}]}"
+          ]
+        }
+      }
+    ]
+  },
+  "duplicateEmailsAllowed": false
+}

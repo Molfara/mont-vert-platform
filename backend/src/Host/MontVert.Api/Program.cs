@@ -18,9 +18,12 @@ foreach (var module in ModuleCatalog.All)
 
 var app = builder.Build();
 
+app.UseAuthentication();
+app.UseAuthorization();
+
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
+    app.MapOpenApi().AllowAnonymous();
 }
 
 app.MapGet("/api/modules", () => ModuleCatalog.All.Select(m => m.Name));

@@ -21,6 +21,8 @@ export async function requete<T>(url: string, init?: RequestInit): Promise<T> {
     const erreurs: Record<string, string[]> = corps?.errors ?? {}
     const message =
       corps?.detail ??
+      (response.status === 401 ? 'Votre session a expiré : reconnectez-vous.' : null) ??
+      (response.status === 403 ? 'Votre rôle ne permet pas cette action.' : null) ??
       (response.status === 404 ? 'Élément introuvable.' : null) ??
       (Object.keys(erreurs).length > 0 ? 'Certains champs sont invalides.' : null) ??
       `Erreur inattendue (${response.status}).`

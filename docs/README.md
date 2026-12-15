@@ -22,7 +22,8 @@ Extraits du dossier d'architecture, section 8.
 
 ## securite/
 
-- [regles-acces-donnees-sante.md](securite/regles-acces-donnees-sante.md) — synthèse sourcée des règles d'accès, de traçabilité et d'authentification. **Brouillon, non actif.**
+- [matrice-acces-par-role.md](securite/matrice-acces-par-role.md) — **matrice RBAC** : section Dossier Patient validée et implémentée, le reste en proposition.
+- [regles-acces-donnees-sante.md](securite/regles-acces-donnees-sante.md) — synthèse sourcée des règles d'accès, de traçabilité et d'authentification. Source des règles de la matrice.
 
 ## Écarts connus entre les documents et l'implémentation
 
